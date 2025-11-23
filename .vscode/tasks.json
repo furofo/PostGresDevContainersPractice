@@ -1,0 +1,119 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker: Stop PostgreSQL",
+      "type": "shell",
+      "command": "docker-compose down",
+      "options": {
+        "cwd": "${workspaceFolder}/postgesInDockerImage"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Docker: Start PostgreSQL",
+      "type": "shell",
+      "command": "docker-compose up -d",
+      "options": {
+        "cwd": "${workspaceFolder}/postgesInDockerImage"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Docker: Wait for PostgreSQL Healthy",
+      "type": "shell",
+      "command": "count=0; until [ $count -ge 30 ] || docker inspect --format=\"{{.State.Health.Status}}\" postgres_air | grep -q healthy; do echo \"Waiting for PostgreSQL to be healthy... ($count/30)\"; count=$((count+1)); sleep 2; done && if docker inspect --format=\"{{.State.Health.Status}}\" postgres_air | grep -q healthy; then echo \"PostgreSQL is healthy!\"; else echo \"PostgreSQL failed to become healthy\" && exit 1; fi",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Setup: Restart PostgreSQL",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Docker: Stop PostgreSQL",
+        "Docker: Start PostgreSQL",
+        "Docker: Wait for PostgreSQL Healthy"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build: .NET Project",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/PostgresAirApp.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run: .NET Project",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/PostgresAirApp.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Full Setup: PostgreSQL + Build + Run",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Setup: Restart PostgreSQL",
+        "Build: .NET Project",
+        "Run: .NET Project"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev Container: Rebuild and Reopen",
+      "type": "shell",
+      "command": "echo 'PostgreSQL is ready! Now manually run: Cmd+Shift+P -> Dev Containers: Rebuild and Reopen in Container'",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Prepare for Dev Container",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Setup: Restart PostgreSQL",
+        "Dev Container: Rebuild and Reopen"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      }
+    }
+  ]
+}

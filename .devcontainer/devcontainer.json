@@ -1,0 +1,27 @@
+{
+  "name": "C# PostgreSQL Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:8.0",
+
+  "containerEnv": {
+    "POSTGRES_USER": "postgres",
+    "POSTGRES_PASSWORD": "postgres"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit"
+      ]
+    }
+  },
+  
+  // Run commands after container is created
+  "postCreateCommand": "dotnet restore",
+
+  // Connect to the same network as PostgreSQL container
+  "runArgs": ["--network=postgres_air_network"],
+
+  // Keep container running
+  "postStartCommand": "echo 'Dev container ready! PostgreSQL accessible at postgres_air:5432'"
+}

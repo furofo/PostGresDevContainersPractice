@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch with PostgreSQL Restart",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Setup: Restart PostgreSQL",
+    //   "program": "${workspaceFolder}/bin/Debug/net8.0/PostgresAirApp.dll",
+    //   "args": [],
+    //   "cwd": "${workspaceFolder}",
+    //   "console": "internalConsole",
+    //   "stopAtEntry": false
+    },
+    {
+      "name": "Launch (No PostgreSQL Restart)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build: .NET Project",
+      "program": "${workspaceFolder}/bin/Debug/net8.0/PostgresAirApp.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}
